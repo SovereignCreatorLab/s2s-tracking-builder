@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2S Tracking Builder – BeMob × CPAgrip × PropellerAds</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9fafb; margin: 0; padding: 0; }
+    .container { max-width: 1200px; margin: auto; padding: 20px; }
+    h1 { font-size: 28px; margin-bottom: 10px; }
+    h2 { font-size: 20px; margin: 15px 0 5px; }
+    input, textarea { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    .grid { display: grid; gap: 15px; }
+    .two { grid-template-columns: repeat(2, 1fr); }
+    .three { grid-template-columns: repeat(3, 1fr); }
+    .out { display: flex; align-items: center; gap: 10px; }
+    button { padding: 6px 10px; border: none; border-radius: 6px; cursor: pointer; background: #3b82f6; color: white; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #e5e7eb; padding: 6px; }
+    th { background: #f3f4f6; text-align: left; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function App() {
+      const [trackingDomain, setTrackingDomain] = React.useState("gy1pc.bemobtrcks.com");
+      const [campaignPath, setCampaignPath] = React.useState("/go/6036dbc4-272f-4201-958c-90e90ea27487");
+      const [bemobClickMacro, setBemobClickMacro] = React.useState("{clickid}");
+      const [bemobPayoutMacro, setBemobPayoutMacro] = React.useState("{payout}");
+
+      const [propAid, setPropAid] = React.useState("3581627");
+      const [propTid, setPropTid] = React.useState("146908");
+      const [propBase, setPropBase] = React.useState("http://ad.propellerads.com/conversion.php");
+      const [propVisitorIdMacro, setPropVisitorIdMacro] = React.useState("${SUBID}");
+      const [propPayoutMacro, setPropPayoutMacro] = React.useState("${PAYOUT}");
+      const [propZoneIdMacro, setPropZoneIdMacro] = React.useState("${ZONE_ID}");
+      const [propCampaignIdMacro, setPropCampaignIdMacro] = React.useState("${CAMPAIGN_ID}");
+      const [propBannerIdMacro, setPropBannerIdMacro] = React.useState("${BANNER_ID}");
+
+      const [offerBaseUrl, setOfferBaseUrl] = React.useState("https://singingfiles.com/show.php?l=0&u=2431815&id=69869");
+      const [offerClickParam, setOfferClickParam] = React.useState("subid");
+
+      const campaignClickBase = `https://${trackingDomain}${campaignPath}`;
+      const finalCampaignClickUrl = `${campaignClickBase}?subid=${propVisitorIdMacro}&zoneid=${propZoneIdMacro}&campaignid=${propCampaignIdMacro}&bannerid=${propBannerIdMacro}`;
+
+      const offerUrlWithClick = `${offerBaseUrl}?${offerClickParam}=${bemobClickMacro}`;
+      const postbackForCPAgripToTracker = `https://${trackingDomain}/postback?cid=${bemobClickMacro}&payout=${bemobPayoutMacro}`;
+      const postbackFromTrackerToPropeller = `${propBase}?aid=${propAid}&tid=${propTid}&visitor_id=${bemobClickMacro}&payout=${bemobPayoutMacro}`;
+
+      const copy = (txt) => { navigator.clipboard.writeText(txt); alert("Copied!"); };
+
+      return (
+        <div className="container">
+          <h1>S2S Tracking Builder</h1>
+          <p>Generate copy-paste links for BeMob × CPAgrip × PropellerAds.</p>
+
+          <div className="card">
+            <h2>BeMob Campaign Click URL</h2>
+            <div className="out">
+              <textarea readOnly value={finalCampaignClickUrl} rows="2"></textarea>
+              <button onClick={() => copy(finalCampaignClickUrl)}>Copy</button>
+            </div>
+          </div>
+
+          <div className="card">
+            <h2>Offer URL (inside BeMob)</h2>
+            <div className="out">
+              <textarea readOnly value={offerUrlWithClick}></textarea>
+              <button onClick={() => copy(offerUrlWithClick)}>Copy</button>
+            </div>
+          </div>
+
+          <div className="card">
+            <h2>CPAgrip → BeMob Postback</h2>
+            <div className="out">
+              <textarea readOnly value={postbackForCPAgripToTracker}></textarea>
+              <button onClick={() => copy(postbackForCPAgripToTracker)}>Copy</button>
+            </div>
+          </div>
+
+          <div className="card">
+            <h2>BeMob → PropellerAds Postback</h2>
+            <div className="out">
+              <textarea readOnly value={postbackFromTrackerToPropeller}></textarea>
+              <button onClick={() => copy(postbackFromTrackerToPropeller)}>Copy</button>
+            </div>
+          </div>
+
+          <div className="card">
+            <h2>Traffic Source Parameters</h2>
+            <table>
+              <thead>
+                <tr><th>Param</th><th>Macro</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>subid</td><td>{propVisitorIdMacro}</td></tr>
+                <tr><td>zoneid</td><td>{propZoneIdMacro}</td></tr>
+                <tr><td>campaignid</td><td>{propCampaignIdMacro}</td></tr>
+                <tr><td>bannerid</td><td>{propBannerIdMacro}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="card">
+            <h2>Checklist</h2>
+            <ol>
+              <li>Create Traffic Source (PropellerAds) in BeMob. Add params above and set postback.</li>
+              <li>Add CPAgrip offer with the Offer URL.</li>
+              <li>Set CPAgrip postback to the tracker link.</li>
+              <li>Create campaign in BeMob and test conversion flow.</li>
+            </ol>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
